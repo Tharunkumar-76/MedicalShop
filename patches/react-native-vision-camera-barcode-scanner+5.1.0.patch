@@ -1,0 +1,13 @@
+diff --git a/node_modules/react-native-vision-camera-barcode-scanner/android/build.gradle b/node_modules/react-native-vision-camera-barcode-scanner/android/build.gradle
+index e78f71f..d94ad40 100644
+--- a/node_modules/react-native-vision-camera-barcode-scanner/android/build.gradle
++++ b/node_modules/react-native-vision-camera-barcode-scanner/android/build.gradle
+@@ -68,6 +68,8 @@ android {
+   externalNativeBuild {
+     cmake {
+       path "CMakeLists.txt"
++      // Keep generated C++ object paths below Ninja's Windows path limit.
++      buildStagingDirectory file("${rootProject.projectDir}/.cxx/vision-barcode-scanner")
+     }
+   }
+ 

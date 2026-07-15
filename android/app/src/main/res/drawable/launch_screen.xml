@@ -1,0 +1,8 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@android:color/white" />
+    <item
+        android:width="108dp"
+        android:height="108dp"
+        android:drawable="@drawable/ic_splash_medical"
+        android:gravity="center" />
+</layer-list>

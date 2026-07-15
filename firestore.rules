@@ -1,0 +1,64 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() {
+      return request.auth != null && request.app != null;
+    }
+
+    function member(shopId) {
+      return signedIn()
+        && get(/databases/$(database)/documents/shops/$(shopId)/members/$(request.auth.uid)).data.active == true;
+    }
+
+    function owner(shopId) {
+      return member(shopId)
+        && get(/databases/$(database)/documents/shops/$(shopId)/members/$(request.auth.uid)).data.role == 'owner';
+    }
+
+    match /shops/{shopId} {
+      allow read: if member(shopId);
+      allow create, update: if owner(shopId);
+      allow delete: if false;
+    }
+
+    match /shops/{shopId}/members/{uid} {
+      allow read: if member(shopId) && (uid == request.auth.uid || owner(shopId));
+      allow create, update: if owner(shopId);
+      allow delete: if false;
+    }
+
+    match /shops/{shopId}/pairRequests/{requestId} {
+      allow create: if member(shopId) && request.resource.data.uid == request.auth.uid;
+      allow read: if member(shopId) && (resource.data.uid == request.auth.uid || owner(shopId));
+      allow update: if owner(shopId);
+      allow delete: if false;
+    }
+
+    match /shops/{shopId}/operations/{operationId} {
+      allow create: if member(shopId) && request.resource.data.actorUid == request.auth.uid;
+      allow read: if member(shopId) && (resource.data.actorUid == request.auth.uid || owner(shopId));
+      allow update: if member(shopId) && (resource.data.actorUid == request.auth.uid || owner(shopId));
+      allow delete: if false;
+    }
+
+    match /shops/{shopId}/{collection}/{documentId} {
+      allow read: if member(shopId);
+      allow create, update: if member(shopId)
+        && collection != 'inventoryMovements'
+        && collection != 'khathaEntries';
+      allow create: if member(shopId)
+        && (collection == 'inventoryMovements' || collection == 'khathaEntries');
+      allow update, delete: if false;
+    }
+
+    match /shops/{shopId}/{collection}/{documentId}/{subcollection}/{subdocumentId} {
+      allow read: if member(shopId);
+      allow create, update: if member(shopId);
+      allow delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
